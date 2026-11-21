@@ -1,5 +1,12 @@
 export BASH_SILENCE_DEPRECATION_WARNING=1
 export PATH=/usr/local/bin:/usr/local/sbin:$PATH
+
+# Native installers (Claude Code, etc.) put binaries in ~/.local/bin. GUI apps
+# such as T3 Code read PATH from this login shell, so it has to be here.
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
 export EDITOR="code --wait"
 export VISUAL="$EDITOR"
 
