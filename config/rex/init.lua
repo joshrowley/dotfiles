@@ -39,7 +39,7 @@ local function url_decode(s)
 end
 
 -- The working directory of the pane an action was run from. Needs the shell to
--- report it (OSC 7), which bash/rex does. Falls back to $HOME.
+-- report it (OSC 7), which zsh/rex does. Falls back to $HOME.
 local function current_dir(ctx)
   if not ctx.block_id then return HOME end
   local r = rex.block.call(TERMINAL:gsub("%.shell$", ""), "pwd", { id = ctx.block_id })

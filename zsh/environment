@@ -43,5 +43,3 @@ path=($PNPM_HOME $path)
   local dir="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
   if ! command -v rex >/dev/null 2>&1 && [ -x "$dir/rex" ]; then path+=("$dir"); fi
 }
-
-path=($HOME/.bin $HOME/bin $path)

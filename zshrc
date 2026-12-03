@@ -71,8 +71,5 @@ for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
 done
 unset plugin
 
-# Machine-specific aliases and settings, not tracked. Falls back to bash's
-# while both shells are set up.
-if [ -f ~/.zsh/local ]; then source ~/.zsh/local
-elif [ -f ~/.bash/local ]; then source ~/.bash/local
-fi
+# Machine-specific aliases and settings, not tracked.
+[ -f ~/.zsh/local ] && source ~/.zsh/local
