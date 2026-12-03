@@ -12,6 +12,29 @@ My dotfiles for configuring a system the way I like it.
 2. `cd dotfiles`
 3. `rake`
 
+## Shell
+
+The shell is zsh, macOS's default. `rake` links `zshrc`, `zlogin` and the
+`zsh/` folder (as `~/.zsh`):
+
+| File | Does |
+| --- | --- |
+| `zshrc` | Interactive shells: history, completion, keys, then the files below |
+| `zlogin` | Gives login shells that aren't interactive the environment too, which is how GUI apps read `PATH` |
+| `zsh/environment` | `PATH`, editor, rbenv, nvm, Postgres, pnpm, gcloud, the Rex CLI |
+| `zsh/aliases` | Aliases |
+| `zsh/prompt` | The prompt |
+| `zsh/functions` | `wt`, `git-open-branch`, `git-open-pr` |
+| `zsh/rex` | Rex integration |
+
+To switch a Mac that logs in with bash: run `rake`, try it with `zsh -l` in a
+tab, then `chsh -s /bin/zsh` and open a new window. The bash files
+(`bash_profile`, `bashrc`, `bash/`) do the same job and stay until every
+machine has switched.
+
+Optional, loaded when Homebrew has them:
+`brew install zsh-autosuggestions zsh-syntax-highlighting`.
+
 ## Installing VIM
 
 1. `brew install vim`
@@ -29,11 +52,12 @@ files in that folder.
 Personal and machine-specific settings stay out of this repo:
 
 - `~/.gitconfig.local`: your `[user]` name, email and signing key. `gitconfig` includes it.
-- `~/.bash/local` (`bash/local`, gitignored): work or project aliases and env vars. `bash_profile` sources it if present.
+- `~/.zsh/local` (`zsh/local`, gitignored): work or project aliases and env vars. `zshrc` sources it if present, and `~/.bash/local` when it isn't, so a machine that had the bash one keeps its aliases.
+- `~/.bash/local` (`bash/local`, gitignored): the same for bash. `bash_profile` sources it if present.
 
 ## Prompt and shell helpers
 
-`bash/prompt` draws the prompt (bash 3.2, one `git status` per prompt):
+`zsh/prompt` draws the prompt (one `git status` per prompt; `bash/prompt` is the same for bash):
 
 ```
 ✗1 12s 🔥  jrow»admin-costs/app/views ● :3001 (admin-costs* ↑2 rebase)
@@ -47,7 +71,7 @@ Personal and machine-specific settings stay out of this repo:
 | `● :3001` | A Rails server started from this checkout is running, and its port |
 | `(branch* ↑2 ↓1 rebase)` | `*` untracked files, commits ahead and behind, `@sha` when detached, an operation in progress. Green clean, yellow staged, red unstaged, purple conflicts |
 
-`bash/functions` adds `wt` and tab completion for the git aliases (`gco <tab>`):
+`zsh/functions` adds `wt`. The git aliases complete like the commands they stand for (`gco <tab>` lists branches):
 
 - `wt`: list this repo's worktrees with branch, uncommitted changes and running server
 - `wt NAME`: `cd` to the worktree whose branch or folder is NAME, or the only one containing it (tab completes)
@@ -69,9 +93,9 @@ Personal and machine-specific settings stay out of this repo:
 | `cmd+p` | **Open Project…**: pick a git repo under `~/code` and open it in the dev layout |
 | `shift+cmd+c` | **Claude Code Beside Me**: split right and start `claude` in this folder |
 
-`bash/rex` is the shell side. It puts the `rex` CLI on `PATH` in every
-terminal, loads its completion, reports the working directory (OSC 7) and
-prompt marks (OSC 133), and adds `rex_status STATE MSG` and `rexdone`
+`zsh/rex` is the shell side (`bash/rex` for bash). The `rex` CLI is on `PATH`
+in every terminal; it loads its completion, reports the working directory
+(OSC 7) and marks each prompt and command (OSC 133), and adds `rex_status STATE MSG` and `rexdone`
 (`bin/ci; rexdone`) for marking a pane done or failed in Rex's sidebar.
 
 On a new Mac, after `rake`, run once:

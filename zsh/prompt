@@ -1,0 +1,144 @@
+# Prompt
+#
+#   ✗1 12s 🔥  jrow»admin-costs/app/views ● :3001 (admin-costs* ↑2 rebase)
+#
+# Left to right, each part only when it applies:
+# - ✗N    the last command failed with status N
+# - 12s   the last command took 5 seconds or more
+# - where you are: outside git, the folder. Inside, the repo's name and the
+#   path below its root. In a linked worktree the name is still the main
+#   repo's, then » and the worktree's folder (left out when it only repeats
+#   the branch), so twenty worktrees of one repo can be told apart.
+# - ● :3001  a Rails server started from this checkout is running, and its port
+# - (branch): `*` untracked files, ↑N/↓N commits ahead of/behind upstream,
+#   @sha when detached, and a rebase/merge/cherry-pick/bisect in progress.
+#   Its color is the state of the tree, set below.
+#
+# One `git rev-parse` and one `git status` per prompt, parsed in the shell.
+
+# Colors for different repository states
+__p_unmerged_color=magenta
+__p_unstaged_color=red
+__p_staged_color=yellow
+__p_clean_color=green
+
+# Seconds a command must take before the prompt says how long it took.
+: ${PROMPT_SLOW_SECONDS:=5}
+
+__prompt_duration() {
+  local s=$1
+  if (( s >= 3600 )); then echo "$((s / 3600))h$((s % 3600 / 60))m"
+  elif (( s >= 60 )); then echo "$((s / 60))m$((s % 60))s"
+  else echo "${s}s"
+  fi
+}
+
+# Is a Rails server started from checkout $1 running? Sets __rails_port to its
+# port when Puma's process title gives it: puma 8.1.2 (tcp://localhost:3000) [app]
+__rails_server() {
+  __rails_port=
+  local pid title match
+  [ -r "$1/tmp/pids/server.pid" ] || return 1
+  pid=$(<"$1/tmp/pids/server.pid")
+  kill -0 "$pid" 2>/dev/null || return 1
+  title=$(ps -o command= -p "$pid" 2>/dev/null)
+  [[ $title =~ ':([0-9]+)\)' ]] && __rails_port=$match[1]
+  return 0
+}
+
+# Sets __p_dir, __p_server, __p_git and __p_git_color for the folder we're in.
+__prompt_git() {
+  __p_server= __p_git= __p_git_color=$__p_clean_color
+  if [ "$PWD" = "$HOME" ]; then __p_dir='~'; else __p_dir=${PWD:t}; fi
+  [ -n "$__p_dir" ] || __p_dir=/
+
+  local info top common gitdir
+  info=$(git rev-parse --show-toplevel --git-common-dir --absolute-git-dir 2>/dev/null) || return
+  { IFS= read -r top; IFS= read -r common; IFS= read -r gitdir; } <<<"$info"
+  [ -n "$top" ] || return
+
+  local line head= oid= ahead=0 behind=0 staged= unstaged= unmerged= untracked=
+  while IFS= read -r line; do
+    case $line in
+      '# branch.head '*) head=${line#\# branch.head } ;;
+      '# branch.oid '*) oid=${line#\# branch.oid } ;;
+      '# branch.ab '*)
+        line=${line#\# branch.ab +}
+        ahead=${line%% *} behind=${line##*-} ;;
+      '? '*) untracked='*' ;;
+      'u '*) unmerged=1 ;;
+      [12]' '*)
+        [ "${line:2:1}" != . ] && staged=1
+        [ "${line:3:1}" != . ] && unstaged=1 ;;
+    esac
+  done < <(git status --porcelain=v2 --branch 2>/dev/null)
+
+  # Where: repo name, worktree folder, path below the root.
+  local repo=${top:t} worktree= below=${PWD#"$top"} match
+  if [ "$gitdir" != "$common" ] && [ "${common:0:1}" = / ] && [ "${common:t}" = .git ]; then
+    repo=${common:h:t}
+    worktree=${top:t}
+    # Tools that make worktrees add an id: books-03e1d5b2f3094e56
+    [[ $worktree =~ '^(.+)-[0-9a-f]{12,}$' ]] && worktree=$match[1]
+    [ "$worktree" = "$head" ] && worktree=
+    repo="${repo}»${worktree}"
+  fi
+  case $below in
+    /*/*/*/*) below=${below%/*/*} below="/…${PWD#"$top$below"}" ;;
+  esac
+  __p_dir=$repo$below
+
+  __rails_server "$top" && __p_server=" ●${__rails_port:+ :$__rails_port}"
+
+  if [ "$head" = '(detached)' ]; then head=@${oid:0:7}; fi
+  local doing=
+  if [ -d "$gitdir/rebase-merge" ] || [ -d "$gitdir/rebase-apply" ]; then doing=' rebase'
+  elif [ -f "$gitdir/MERGE_HEAD" ]; then doing=' merge'
+  elif [ -f "$gitdir/CHERRY_PICK_HEAD" ]; then doing=' cherry-pick'
+  elif [ -f "$gitdir/REVERT_HEAD" ]; then doing=' revert'
+  elif [ -f "$gitdir/BISECT_LOG" ]; then doing=' bisect'
+  fi
+  local sync=
+  [ "$ahead" != 0 ] && sync=" ↑$ahead"
+  [ "$behind" != 0 ] && sync="$sync ↓$behind"
+  __p_git=" ($head$untracked$sync$doing)"
+
+  if [ -n "$unmerged" ]; then __p_git_color=$__p_unmerged_color
+  elif [ -n "$unstaged" ]; then __p_git_color=$__p_unstaged_color
+  elif [ -n "$staged" ]; then __p_git_color=$__p_staged_color
+  fi
+}
+
+# Runs just before a command does, so the prompt can time it.
+__prompt_preexec() {
+  __p_started=$SECONDS
+}
+
+# Runs before each prompt. Registered first, so $? is the user's command's;
+# __p_status keeps it for the hooks that run after (zsh/rex).
+__prompt_precmd() {
+  __p_status=$?
+  __p_fail= __p_took=
+  # An empty line or ctrl-c at the prompt runs nothing, so there's nothing to report.
+  if [ -n "$__p_started" ]; then
+    (( __p_status != 0 )) && __p_fail="✗$__p_status "
+    local took=$((SECONDS - __p_started))
+    (( took >= PROMPT_SLOW_SECONDS )) && __p_took="$(__prompt_duration $took) "
+  fi
+  __p_started=
+  __prompt_git
+  # A % in a folder or branch name would otherwise be read as a prompt escape.
+  __p_dir=${__p_dir//\%/%%} __p_git=${__p_git//\%/%%}
+}
+
+if [[ -o interactive ]]; then
+  autoload -Uz add-zsh-hook
+  add-zsh-hook preexec __prompt_preexec
+  add-zsh-hook precmd __prompt_precmd
+
+  # The text comes from variables set by __prompt_precmd; zsh substitutes them
+  # when it draws the prompt, and doesn't run what's inside them (a branch name).
+  setopt prompt_subst
+  PROMPT='%B%F{red}${__p_fail}%b%F{yellow}${__p_took}%f🔥  %B%F{green}${__p_dir}%b%F{green}${__p_server}%B%F{${__p_git_color}}${__p_git}%f%b '
+  PROMPT2='> '
+fi

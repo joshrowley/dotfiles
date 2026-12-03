@@ -1,0 +1,61 @@
+alias add='git add --all'
+alias al='code ~/.zsh/aliases'
+alias amend="git commit --amend"
+alias b='bundle'
+alias be='bundle exec'
+alias br='git checkout -b'
+alias c='cd ~/code'
+alias clean='git clean -df'
+alias clean-branches='git branch --format="%(refname:short)" | grep -vxE "main|master" | xargs git branch -D'
+alias cop='bundle exec rubocop --parallel -A'
+alias cssh='i2cssh -c'
+alias d='docker'
+alias dot='cd ~/code/josh/dotfiles && code .'
+alias docker-clean='if [[ $(docker ps -a -q) ]]; then docker rm -f $(docker ps -a -q); fi && if [[ $(docker images -q) ]]; then docker rmi -f $(docker images -q); fi'
+alias dc='docker-compose'
+alias dm='docker-machine'
+alias e='code'
+alias e.='code .'
+alias g='git'
+alias gob='git-open-branch'
+alias gop='git-open-pr'
+alias gb='git browse'
+alias gbr='git branch'
+alias gc='git commit -m'
+alias gco='git checkout'
+alias gcp='git cherry-pick'
+alias gd='git diff'
+alias gl="git log --graph --pretty=format:'%Cred%h%Creset %an: %s - %Creset %C(yellow)%d%Creset %Cgreen(%cr)%Creset' --abbrev-commit --date=relative"
+alias issues='git browse -- issues'
+alias ip='curl ipinfo.io/ip'
+alias l='ls -lah'
+alias k='kubectl'
+alias kgp='kubectl get pods'
+alias kdo='knife digital_ocean'
+alias pull='git pull --rebase'
+alias puma-restart='touch tmp/restart.txt'
+alias push='git push'
+alias r='clear'
+alias reset='git reset HEAD~1'
+alias rdm='bundle exec rake db:migrate'
+alias rdmt='bin/rake db:migrate RAILS_ENV=test'
+alias rapply='bundle exec rake apply'
+alias rplan='bundle exec rake plan'
+alias s='git status'
+alias src='cd ~/code'
+alias so='source ~/.zsh/aliases'
+alias t='terraform'
+alias ta='terraform apply'
+alias tp='terraform plan'
+alias v='code'
+alias wiki='git browse -- wiki'
+
+# Usage: add_alias [name] [command]
+# Example: add_alias today date +%Y-%m-%d
+# creates the alias today, which executes "date +%Y-%m-%d"
+add_alias() {
+  local name=$1
+  shift
+  echo "alias $name=\"$*\"" >> ~/.zsh/aliases
+  source ~/.zsh/aliases
+}

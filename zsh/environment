@@ -1,0 +1,47 @@
+# PATH and environment for every zsh. zshrc sources it for interactive shells
+# and zlogin for login shells that aren't interactive, which is how GUI apps
+# such as T3 Code read PATH. Safe to source twice: PATH keeps no duplicates.
+typeset -U path PATH
+
+path=(/usr/local/bin /usr/local/sbin $path)
+
+# Native installers (Claude Code, etc.) put binaries in ~/.local/bin.
+path=($HOME/.local/bin $path)
+
+export EDITOR="code --wait"
+export VISUAL="$EDITOR"
+
+[ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
+command -v rbenv >/dev/null 2>&1 && eval "$(rbenv init - zsh)"
+
+# PostgreSQL
+path=(/opt/homebrew/opt/postgresql@17/bin $path)
+export PGDATA="/opt/homebrew/var/postgresql@17"
+
+# go-installed binaries
+command -v go >/dev/null 2>&1 && path+=("$(go env GOPATH)/bin")
+
+# Configures NodeJS to trust your local CA, enabling HTTPS requests to the local API servers.
+# For more details, visit https://github.com/FiloSottile/mkcert#using-the-root-with-nodejs
+command -v mkcert >/dev/null 2>&1 && export NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem"
+
+# nvm
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
+# pnpm
+export PNPM_HOME="$HOME/Library/pnpm"
+path=($PNPM_HOME $path)
+
+# Google Cloud SDK (Homebrew)
+[ -f /opt/homebrew/share/google-cloud-sdk/path.zsh.inc ] && . /opt/homebrew/share/google-cloud-sdk/path.zsh.inc
+
+# The rex CLI. Rex puts it on PATH inside its own terminals; this adds it
+# everywhere else (iTerm, editors, Claude Code), so `rex` and the Rex agent
+# skill work from any shell.
+() {
+  local dir="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
+  if ! command -v rex >/dev/null 2>&1 && [ -x "$dir/rex" ]; then path+=("$dir"); fi
+}
+
+path=($HOME/.bin $HOME/bin $path)

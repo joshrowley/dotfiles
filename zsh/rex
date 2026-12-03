@@ -1,0 +1,55 @@
+# Rex terminal integration (https://www.superlogical.com/rex/docs).
+# Sourced from zshrc after compinit and zsh/prompt, so PROMPT already exists.
+# zsh/environment puts the rex CLI on PATH.
+
+[[ -o interactive ]] || return 0
+
+command -v rex >/dev/null 2>&1 && eval "$(rex completion zsh)"
+
+# Report the working directory (OSC 7) so new splits, `rex` actions such as
+# Dev Layout Here, and the sidebar know where each pane is.
+__rex_osc7() {
+  local p=${PWD//\%/%25}
+  p=${p// /%20}
+  printf '\e]7;file://%s%s\a' "$HOST" "$p"
+}
+
+# Mark prompts and commands (OSC 133) so Rex can jump between them
+# (client.prompt.previous and .next) and knows each command's exit status:
+# A and B around the prompt, C when a command starts, D when it ends.
+__rex_preexec() {
+  __rex_ran=1
+  printf '\e]133;C\a'
+}
+
+__rex_precmd() {
+  [ -n "$__rex_ran" ] && printf '\e]133;D;%s\a' "${__p_status:-0}"
+  __rex_ran=
+}
+
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd __rex_osc7
+add-zsh-hook preexec __rex_preexec
+add-zsh-hook precmd __rex_precmd
+__rex_osc7
+
+if [[ $PROMPT != *'133;A'* ]]; then
+  PROMPT=$'%{\e]133;A\a%}'"$PROMPT"$'%{\e]133;B\a%}'
+fi
+
+# Report a status to Rex's sidebar (OSC 7501), e.g. after a long job:
+#   bin/rails test; rex_status done "tests finished"
+# States: idle, working, done, blocked, error, clear.
+rex_status() {
+  local msg
+  msg=$(printf '%s' "${2:-}" | base64 | tr -d '\n')
+  printf '\e]7501;state=%s:msg=%s\a' "${1:-clear}" "$msg"
+}
+
+# Mark the pane done or error based on how the last command exited:
+#   bin/ci; rexdone
+rexdone() {
+  local code=$?
+  if (( code == 0 )); then rex_status done "finished"; else rex_status error "exit $code"; fi
+  return $code
+}
