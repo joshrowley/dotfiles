@@ -1,0 +1,126 @@
+# Shell functions and completions. Sourced from zshrc after compinit.
+#
+# The git aliases in zsh/aliases need nothing here: zsh completes an alias as
+# the command it stands for, so `gco <tab>` lists branches.
+
+# wt: move between a repo's git worktrees.
+#
+#   wt          list them: branch, folder, uncommitted changes, running Rails server
+#   wt NAME     cd to the one whose branch or folder is NAME (or the only one containing it)
+#   wt -        cd to the main checkout
+#
+# Sets __wt_paths and __wt_branches, one entry per worktree, main checkout first.
+__wt_load() {
+  __wt_paths=() __wt_branches=()
+  local line folder=
+  while IFS= read -r line; do
+    case $line in
+      'worktree '*) folder=${line#worktree } ;;
+      'branch '*) __wt_paths+=("$folder") __wt_branches+=("${line#branch refs/heads/}") ;;
+      detached) __wt_paths+=("$folder") __wt_branches+=('(detached)') ;;
+    esac
+  done < <(git worktree list --porcelain 2>/dev/null)
+  (( ${#__wt_paths} > 0 ))
+}
+
+wt() {
+  __wt_load || { echo "wt: not in a git repository" >&2; return 1; }
+  local i n=${#__wt_paths} here mark dirty server folder
+  here=$(git rev-parse --show-toplevel 2>/dev/null)
+
+  if [ "$1" = - ]; then cd "${__wt_paths[1]}"; return; fi
+
+  if [ -z "$1" ]; then
+    for i in {1..$n}; do
+      folder=${__wt_paths[i]}
+      mark=' ' dirty= server=
+      [ "$folder" = "$here" ] && mark='*'
+      if [ ! -d "$folder" ]; then
+        dirty='missing'
+      elif [ -n "$(git -C "$folder" status --porcelain 2>/dev/null | head -1)" ]; then
+        dirty='changes'
+      fi
+      __rails_server "$folder" && server="● ${__rails_port:+:$__rails_port}"
+      printf '%s %-28s %-8s %-8s %s\n' "$mark" "${__wt_branches[i]}" "$dirty" "$server" "${folder/#$HOME/~}"
+    done
+    return
+  fi
+
+  # Exact branch or folder name first, then anything containing it.
+  local -a found
+  local pass
+  for pass in exact contains; do
+    for i in {1..$n}; do
+      if [ "$pass" = exact ]; then
+        [ "${__wt_branches[i]}" = "$1" ] || [ "${__wt_paths[i]:t}" = "$1" ] || continue
+      else
+        [[ ${__wt_branches[i]} == *"$1"* || ${__wt_paths[i]:t} == *"$1"* ]] || continue
+      fi
+      found+=($i)
+    done
+    (( ${#found} > 0 )) && break
+  done
+
+  case ${#found} in
+    0) echo "wt: no worktree matches '$1'" >&2; return 1 ;;
+    1) cd "${__wt_paths[${found[1]}]}" ;;
+    *)
+      echo "wt: '$1' matches more than one:" >&2
+      for i in $found; do
+        printf '  %-28s %s\n' "${__wt_branches[i]}" "${__wt_paths[i]/#$HOME/~}" >&2
+      done
+      return 1 ;;
+  esac
+}
+
+_wt() {
+  (( CURRENT == 2 )) || return
+  __wt_load || return
+  local -aU names
+  names=(${__wt_branches:#\(detached\)} ${__wt_paths:t})
+  compadd -- $names
+}
+(( $+functions[compdef] )) && compdef _wt wt
+
+# Open the current branch on GitHub.
+git-open-branch() {
+  local url branch
+  url=$(git config --get remote.origin.url)
+  if [ -z "$url" ]; then echo "No remote origin found."; return 1; fi
+  branch=$(git rev-parse --abbrev-ref HEAD)
+  if [ -z "$branch" ]; then echo "Could not determine current branch."; return 1; fi
+
+  url=${url%.git}
+  case $url in
+    git@github.com:*) url=https://github.com/${url#git@github.com:} ;;
+    https://github.com/*) ;;
+    *) echo "Unsupported remote URL: $url"; return 1 ;;
+  esac
+
+  echo "Opening $url/tree/$branch"
+  open "$url/tree/$branch"
+}
+
+# Open the current branch's pull request, or the page to create one.
+git-open-pr() {
+  if ! git rev-parse --is-inside-work-tree &>/dev/null; then
+    echo "Not inside a Git repository."
+    return 1
+  fi
+  if ! command -v gh &>/dev/null; then
+    echo "GitHub CLI (gh) is not installed. Install it with \`brew install gh\`"
+    return 1
+  fi
+
+  local branch url
+  branch=$(git symbolic-ref --short HEAD)
+  url=$(gh pr view "$branch" --json url --jq .url 2>/dev/null)
+
+  if [ -n "$url" ]; then
+    echo "Opening existing PR: $url"
+    open "$url"
+  else
+    echo "No PR found. Opening new PR creation page..."
+    gh pr create --web
+  fi
+}
