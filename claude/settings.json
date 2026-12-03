@@ -1,12 +1,11 @@
 {
-  "alwaysThinkingEnabled": false,
   "hooks": {
     "Notification": [
       {
         "hooks": [
           {
-            "command": "$HOME/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -15,8 +14,8 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -25,8 +24,8 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -35,8 +34,8 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -45,8 +44,8 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -55,8 +54,8 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       },
@@ -74,16 +73,8 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.claude/hooks/export-session.sh",
-            "type": "command"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "command": "$HOME/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -92,8 +83,8 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -102,8 +93,8 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
@@ -112,11 +103,13 @@
       {
         "hooks": [
           {
-            "command": "$HOME/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "$HOME/.config/iterm2/cc-status"
           }
         ]
       }
     ]
-  }
+  },
+  "alwaysThinkingEnabled": false,
+  "agentPushNotifEnabled": true
 }

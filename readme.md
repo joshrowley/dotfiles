@@ -35,7 +35,7 @@ Optional, loaded when Homebrew has them:
 
 ## Claude Code
 
-`claude/` holds Claude Code's user settings and hook scripts. `rake` links each
+`claude/` holds Claude Code's user settings. `rake` links each
 file into `~/.claude/` individually, because Claude Code keeps its own runtime
 files in that folder.
 

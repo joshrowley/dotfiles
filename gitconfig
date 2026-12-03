@@ -3,7 +3,6 @@
 	st = status
 	ci = commit
 	df = diff
-	lg = log
 	br = branch
 	unstage = reset HEAD --
 	last = log -1 HEAD

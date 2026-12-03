@@ -3,7 +3,7 @@
 # such as T3 Code read PATH. Safe to source twice: PATH keeps no duplicates.
 typeset -U path PATH
 
-path=(/usr/local/bin /usr/local/sbin $path)
+path=(/usr/local/bin $path)
 
 # Native installers (Claude Code, etc.) put binaries in ~/.local/bin.
 path=($HOME/.local/bin $path)

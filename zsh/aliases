@@ -1,5 +1,4 @@
 alias add='git add --all'
-alias al='code ~/.zsh/aliases'
 alias amend="git commit --amend"
 alias b='bundle'
 alias be='bundle exec'
@@ -11,7 +10,6 @@ alias cop='bundle exec rubocop --parallel -A'
 alias d='docker'
 alias dot='cd ~/code/josh/dotfiles && code .'
 alias docker-clean='if [[ $(docker ps -a -q) ]]; then docker rm -f $(docker ps -a -q); fi && if [[ $(docker images -q) ]]; then docker rmi -f $(docker images -q); fi'
-alias dc='docker-compose'
 alias e='code'
 alias e.='code .'
 alias g='git'
@@ -26,18 +24,11 @@ alias gl="git log --graph --pretty=format:'%Cred%h%Creset %an: %s - %Creset %C(y
 alias ip='curl ipinfo.io/ip'
 alias l='ls -lah'
 alias k='kubectl'
-alias kgp='kubectl get pods'
 alias pull='git pull --rebase'
-alias puma-restart='touch tmp/restart.txt'
 alias push='git push'
 alias r='clear'
 alias reset='git reset HEAD~1'
-alias rdm='bundle exec rake db:migrate'
-alias rdmt='bin/rake db:migrate RAILS_ENV=test'
 alias s='git status'
-alias src='cd ~/code'
-alias so='source ~/.zsh/aliases'
-alias v='code'
 
 # Usage: add_alias [name] [command]
 # Example: add_alias today date +%Y-%m-%d
