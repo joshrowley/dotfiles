@@ -27,23 +27,15 @@ The shell is zsh, macOS's default. `rake` links `zshrc`, `zlogin` and the
 | `zsh/functions` | `wt`, `git-open-branch`, `git-open-pr` |
 | `zsh/rex` | Rex integration |
 
-To switch a Mac that logs in with bash: run `rake`, try it with `zsh -l` in a
-tab, then `chsh -s /bin/zsh` and open a new window. The bash files
-(`bash_profile`, `bashrc`, `bash/`) do the same job and stay until every
-machine has switched.
+To switch a Mac that logs in with bash: run `rake`, then `chsh -s /bin/zsh`
+and open a new window. If it had a `~/.bash/local`, move it to `~/.zsh/local`.
 
 Optional, loaded when Homebrew has them:
 `brew install zsh-autosuggestions zsh-syntax-highlighting`.
 
-## Installing VIM
-
-1. `brew install vim`
-1. `git clone https://github.com/VundleVim/Vundle.vim.git ~/.vim/bundle/Vundle.vim`
-1. `vim .`
-1. `:PluginInstall`
 ## Claude Code
 
-`claude/` holds Claude Code's user settings and hook scripts. `rake` links each
+`claude/` holds Claude Code's user settings. `rake` links each
 file into `~/.claude/` individually, because Claude Code keeps its own runtime
 files in that folder.
 
@@ -52,12 +44,11 @@ files in that folder.
 Personal and machine-specific settings stay out of this repo:
 
 - `~/.gitconfig.local`: your `[user]` name, email and signing key. `gitconfig` includes it.
-- `~/.zsh/local` (`zsh/local`, gitignored): work or project aliases and env vars. `zshrc` sources it if present, and `~/.bash/local` when it isn't, so a machine that had the bash one keeps its aliases.
-- `~/.bash/local` (`bash/local`, gitignored): the same for bash. `bash_profile` sources it if present.
+- `~/.zsh/local` (`zsh/local`, gitignored): work or project aliases and env vars. `zshrc` sources it if present.
 
 ## Prompt and shell helpers
 
-`zsh/prompt` draws the prompt (one `git status` per prompt; `bash/prompt` is the same for bash):
+`zsh/prompt` draws the prompt (one `git status` per prompt):
 
 ```
 ✗1 12s 🔥  jrow»admin-costs/app/views ● :3001 (admin-costs* ↑2 rebase)
@@ -93,7 +84,7 @@ Personal and machine-specific settings stay out of this repo:
 | `cmd+p` | **Open Project…**: pick a git repo under `~/code` and open it in the dev layout |
 | `shift+cmd+c` | **Claude Code Beside Me**: split right and start `claude` in this folder |
 
-`zsh/rex` is the shell side (`bash/rex` for bash). The `rex` CLI is on `PATH`
+`zsh/rex` is the shell side. The `rex` CLI is on `PATH`
 in every terminal; it loads its completion, reports the working directory
 (OSC 7) and marks each prompt and command (OSC 133), and adds `rex_status STATE MSG` and `rexdone`
 (`bin/ci; rexdone`) for marking a pane done or failed in Rex's sidebar.

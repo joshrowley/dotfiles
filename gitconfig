@@ -3,7 +3,6 @@
 	st = status
 	ci = commit
 	df = diff
-	lg = log
 	br = branch
 	unstage = reset HEAD --
 	last = log -1 HEAD
@@ -15,17 +14,7 @@
 [push]
 	default = simple
 	autoSetupRemote = true
-[filter "hawser"]
-	clean = git hawser clean %f
-	smudge = git hawser smudge %f
-	required = true
-[filter "lfs"]
-	smudge = git-lfs smudge -- %f
-	process = git-lfs filter-process
-	required = true
-	clean = git-lfs clean -- %f
 [init]
-	templatedir = ~/.git-templates
 	defaultBranch = main
 [credential]
 	helper = osxkeychain
