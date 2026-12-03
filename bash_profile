@@ -2,6 +2,7 @@ source ~/.bash/environment
 source ~/.bash/aliases
 source ~/.bash/prompt
 source ~/.bash/git_autocomplete
+source ~/.bash/functions
 source ~/.bash/rex
 # Machine-specific aliases and settings, not tracked
 [ -f ~/.bash/local ] && source ~/.bash/local

@@ -22,10 +22,10 @@ export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"
 export PGDATA="/opt/homebrew/var/postgresql@17"
 
 # Add go-installed binaries to your PATH
-export PATH=$PATH:$(go env GOPATH)/bin
+command -v go >/dev/null 2>&1 && export PATH=$PATH:$(go env GOPATH)/bin
 # Configures NodeJS to trust your local CA, enabling HTTPS requests to the local API servers.
 # For more details, visit https://github.com/FiloSottile/mkcert#using-the-root-with-nodejs
-export NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem"
+command -v mkcert >/dev/null 2>&1 && export NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem"
 # Load NVM
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
@@ -51,9 +51,12 @@ load-nvmrc() {
   fi
 }
 
-# Hook it into directory changes
+# Hook it into directory changes: only look when the folder changed, not on
+# every prompt.
 __bash_nvm_auto_use() {
-  load-nvmrc
+  [ "$PWD" = "$__nvm_last_pwd" ] && return
+  __nvm_last_pwd=$PWD
+  command -v nvm_find_nvmrc >/dev/null 2>&1 && load-nvmrc
 }
 
 # Append to PROMPT_COMMAND to run before each prompt

@@ -31,6 +31,28 @@ Personal and machine-specific settings stay out of this repo:
 - `~/.gitconfig.local`: your `[user]` name, email and signing key. `gitconfig` includes it.
 - `~/.bash/local` (`bash/local`, gitignored): work or project aliases and env vars. `bash_profile` sources it if present.
 
+## Prompt and shell helpers
+
+`bash/prompt` draws the prompt (bash 3.2, one `git status` per prompt):
+
+```
+✗1 12s 🔥  jrow»admin-costs/app/views ● :3001 (admin-costs* ↑2 rebase)
+```
+
+| Part | Means |
+| --- | --- |
+| `✗1` | The last command failed with that status |
+| `12s` | The last command took 5 seconds or more (`PROMPT_SLOW_SECONDS`) |
+| `jrow»admin-costs/app/views` | Repo, then `»` and the worktree's folder in a linked worktree (left out when it repeats the branch), then the path below the root |
+| `● :3001` | A Rails server started from this checkout is running, and its port |
+| `(branch* ↑2 ↓1 rebase)` | `*` untracked files, commits ahead and behind, `@sha` when detached, an operation in progress. Green clean, yellow staged, red unstaged, purple conflicts |
+
+`bash/functions` adds `wt` and tab completion for the git aliases (`gco <tab>`):
+
+- `wt`: list this repo's worktrees with branch, uncommitted changes and running server
+- `wt NAME`: `cd` to the worktree whose branch or folder is NAME, or the only one containing it (tab completes)
+- `wt -`: `cd` to the main checkout
+
 ## Rex
 
 `config/rex/init.lua` links to `~/.config/rex/init.lua`. After editing it, run
